@@ -15,6 +15,9 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - In-page anchors — nav and hero links scroll smoothly through Lenis (native smooth scroll when Lenis is off) and land below the fixed nav; Back to the plain URL scrolls back to the top
 - Back to top — scrolls through Lenis when it is running, so it never fights the smooth-scroll loop (native smooth scroll otherwise)
 - Favicon + `og:url` — inline SVG favicon and the canonical URL of the live GitHub Pages site
+- Open Graph image — `assets/og-image.png` (1200×630) is the link-preview image, with `og:image:width`/`height`/`alt`; Twitter Card is `summary_large_image`
+- Canonical link — points at the live GitHub Pages URL
+- `robots.txt` + `sitemap.xml` — crawlers allowed everywhere; the sitemap lists the single page
 - JSON-LD — `Person` structured data (name, role, Chitkara affiliation, LinkedIn/Instagram/GitHub profiles)
 - Nav scroll-spy — the link to the section in view carries `aria-current`, including the Let's talk link to the contact section
 - Anchor hash sync — clicking a nav/hero link updates the URL hash, so sections are deep-linkable and Back works
@@ -49,8 +52,8 @@ No build step — everything runs from the single `index.html`:
 
 ## ♿ Accessibility
 
-- **No-JS fallback** — the loader overlay is removed when JavaScript is off, so the page stays readable
-- **Reduced motion** — CSS animation and smooth scrolling switch off under `prefers-reduced-motion`, and the timed GSAP intro/enter animations, the orb parallax and the scroll-velocity skew are skipped too (scroll-linked motion follows the scroll position); back-to-top also scrolls instantly instead of smoothly
+- **No-JS fallback** — the loader overlay is removed when JavaScript is off, so the page stays readable; the unmute and sound buttons are hidden too (dead controls without JS)
+- **Reduced motion** — CSS animation and smooth scrolling switch off under `prefers-reduced-motion`, and the timed GSAP intro/enter animations, the orb parallax and the scroll-velocity skew are skipped too (scroll-linked motion follows the scroll position); back-to-top also scrolls instantly instead of smoothly; the looping hero video does not autoplay either (the static fallback panel stays) — it still starts from the unmute button, and scrolling no longer starts it behind the user's back
 - **Focus** — keyboard users get a visible accent outline (`:focus-visible`) instead of the browser default
 - **Touch devices** — the custom cursor ring/dot are hidden and the native pointer returns (they used to sit frozen mid-screen, since they only move on mousemove); the cursor animation loop does not even start on coarse pointers
 - **Unmute button** — exposes its state as an accessible label (Unmute video / Mute video) instead of emoji alone
