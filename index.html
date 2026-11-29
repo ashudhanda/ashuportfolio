@@ -460,6 +460,7 @@ html:not(.js) .nav-toggle{display:none}
 
 /* ===== Video unmute ===== */
 (function(){var v=document.querySelector('.hero-media video');var b=document.getElementById('unmuteBtn');var fb=document.querySelector('.video-fallback');
+  var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function hideFb(){if(fb)fb.style.display='none';}
   function showFb(){if(fb)fb.style.display='flex';}
   /* The visible label is emoji + text, which screen readers announce
@@ -468,7 +469,7 @@ html:not(.js) .nav-toggle{display:none}
   if(v){
     v.addEventListener('loadeddata',hideFb);v.addEventListener('playing',hideFb);v.addEventListener('canplay',hideFb);
     v.addEventListener('error',showFb);var s=v.querySelector('source');if(s)s.addEventListener('error',showFb);
-    if(v.readyState>=2)hideFb();
+    if(v.readyState>=2&&!reduceMotion)hideFb();
     var plays=0,capped=false;
     // Start muted so autoplay succeeds under browser autoplay policy; sound
     // returns on the first real interaction, or via the unmute button. The
@@ -477,8 +478,13 @@ html:not(.js) .nav-toggle{display:none}
     // No keydown here on purpose: Tab/arrow navigation must never unmute
     // the video — keyboard users unmute with the button instead.
     v.muted=true;syncBtn();
-    v.play().catch(function(){});
-    function kick(e){if(capped)return;if(e&&e.target&&e.target.closest&&e.target.closest('#unmuteBtn'))return;v.muted=false;v.play().catch(function(){});syncBtn();}
+    /* A looping hero video is time-based motion, so under
+       prefers-reduced-motion it must not autoplay — the static fallback
+       panel stays visible instead. The unmute button still starts it
+       explicitly, and the first-interaction kick below is skipped too,
+       or a scroll would start it behind the user's back. */
+    if(!reduceMotion){v.play().catch(function(){});}
+    function kick(e){if(capped||reduceMotion)return;if(e&&e.target&&e.target.closest&&e.target.closest('#unmuteBtn'))return;v.muted=false;v.play().catch(function(){});syncBtn();}
     ['pointerdown','wheel','touchstart'].forEach(function(ev){window.addEventListener(ev,kick,{once:true});});
     v.addEventListener('ended',function(){plays++;if(plays<2){v.currentTime=0;v.play().catch(function(){});}else{capped=true;v.muted=true;v.loop=true;v.currentTime=0;v.play().catch(function(){});syncBtn();}});
     syncBtn();
