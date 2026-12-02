@@ -13,6 +13,10 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - Skip link — the first Tab stop jumps straight to the main content and moves keyboard focus there
 - Mobile menu — below 820px the nav collapses to a toggle button (Escape closes it); body scroll locks while it is open, and it closes on resize past 820px
 - In-page anchors — nav and hero links scroll smoothly through Lenis (native smooth scroll when Lenis is off) and land below the fixed nav; Back to the plain URL scrolls back to the top
+- Anchor + back-to-top routing — actually runs through Lenis now; `window.lenis` was never assigned, so every anchor silently fell back to native smooth scroll
+- Hero video — `preload="none"`, so the 2.3 MB file downloads only when JS starts playback, and no `autoplay` attribute, so the reduced-motion guard is real instead of being defeated by the attribute
+- `404.html` — branded not-found page (noindex) served by GitHub Pages, with a back-home link
+- Project code samples — the Automation Toolkit snippet joins paths and creates `sorted/` before moving files (it used to move bare filenames and crashed)
 - Back to top — scrolls through Lenis when it is running, so it never fights the smooth-scroll loop (native smooth scroll otherwise)
 - Favicon + `og:url` — inline SVG favicon and the canonical URL of the live GitHub Pages site
 - Open Graph image — `assets/og-image.png` (1200×630) is the link-preview image, with `og:image:width`/`height`/`alt`; Twitter Card is `summary_large_image`
@@ -53,7 +57,7 @@ No build step — everything runs from the single `index.html`:
 ## ♿ Accessibility
 
 - **No-JS fallback** — the loader overlay is removed when JavaScript is off, so the page stays readable; the unmute and sound buttons are hidden too (dead controls without JS)
-- **Reduced motion** — CSS animation and smooth scrolling switch off under `prefers-reduced-motion`, and the timed GSAP intro/enter animations, the orb parallax and the scroll-velocity skew are skipped too (scroll-linked motion follows the scroll position); back-to-top also scrolls instantly instead of smoothly; the looping hero video does not autoplay either (the static fallback panel stays) — it still starts from the unmute button, and scrolling no longer starts it behind the user's back
+- **Reduced motion** — CSS animation and smooth scrolling switch off under `prefers-reduced-motion`, and the timed GSAP intro/enter animations, the orb parallax and the scroll-velocity skew are skipped too (scroll-linked motion follows the scroll position); back-to-top also scrolls instantly instead of smoothly; the looping hero video does not autoplay either (the static fallback panel stays) — it still starts from the unmute button, and scrolling no longer starts it behind the user's back; `preload="none"` also means the 2.3 MB video file is never fetched for reduced-motion visitors
 - **Focus** — keyboard users get a visible accent outline (`:focus-visible`) instead of the browser default
 - **Touch devices** — the custom cursor ring/dot are hidden and the native pointer returns (they used to sit frozen mid-screen, since they only move on mousemove); the cursor animation loop does not even start on coarse pointers
 - **Unmute button** — exposes its state as an accessible label (Unmute video / Mute video) instead of emoji alone
