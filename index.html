@@ -573,7 +573,7 @@ if(window.gsap){
      transforms from JS, so skip the timed and enter animations here too.
      Scrub-linked animations stay: they follow scroll position, not time. */
   var reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(window.Lenis && !reduceMotion){var lenis=new Lenis({lerp:0.08,smoothWheel:true});function raf(t){lenis.raf(t);requestAnimationFrame(raf);}requestAnimationFrame(raf);lenis.on('scroll',ScrollTrigger.update);}
+  if(window.Lenis && !reduceMotion){var lenis=new Lenis({lerp:0.08,smoothWheel:true});window.lenis=lenis; /* the anchor, hashchange and back-to-top handlers below route through window.lenis */ function raf(t){lenis.raf(t);requestAnimationFrame(raf);}requestAnimationFrame(raf);lenis.on('scroll',ScrollTrigger.update);}
 
   if(!reduceMotion){
   gsap.from('.hero-overlay .word span',{yPercent:120,opacity:0,duration:1,delay:.9,stagger:.08,ease:'power4.out'});
