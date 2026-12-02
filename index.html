@@ -299,7 +299,7 @@ html:not(.js) .nav-toggle{display:none}
 <main id="main" tabindex="-1">
 <section id="hero">
   <div class="hero-media" id="heroMedia">
-    <video autoplay playsinline muted aria-hidden="true">
+    <video playsinline muted aria-hidden="true">
       <source src="assets/welcome.mp4" type="video/mp4" />
     </video>
     <div class="video-fallback"><div class="person">Ashu Dhanda — Creative Developer</div></div>
@@ -473,7 +473,7 @@ html:not(.js) .nav-toggle{display:none}
     v.addEventListener('error',showFb);var s=v.querySelector('source');if(s)s.addEventListener('error',showFb);
     if(v.readyState>=2&&!reduceMotion)hideFb();
     var plays=0,capped=false;
-    // Start muted so autoplay succeeds under browser autoplay policy; sound
+    // Start muted so play() succeeds under browser autoplay policy; sound
     // returns on the first real interaction, or via the unmute button. The
     // kick guard matters: a pointerdown on the unmute button must not unmute
     // first, or the button's own toggle would immediately mute it again.
