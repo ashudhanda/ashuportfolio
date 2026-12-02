@@ -299,7 +299,11 @@ html:not(.js) .nav-toggle{display:none}
 <main id="main" tabindex="-1">
 <section id="hero">
   <div class="hero-media" id="heroMedia">
-    <video playsinline muted aria-hidden="true">
+    <!-- preload="none": the video only downloads once JS starts it, so
+         reduced-motion visitors (who never see it play) never fetch the
+         2.3 MB file. play() fetches on demand, so normal playback is
+         unaffected. -->
+    <video playsinline muted preload="none" aria-hidden="true">
       <source src="assets/welcome.mp4" type="video/mp4" />
     </video>
     <div class="video-fallback"><div class="person">Ashu Dhanda — Creative Developer</div></div>
