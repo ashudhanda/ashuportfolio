@@ -384,8 +384,9 @@ html:not(.js) .nav-toggle{display:none}
           <span class="cl"><span class="c"># organize &amp; automate</span></span>
           <span class="cl"><span class="k">import</span> os, shutil</span>
           <span class="cl"><span class="k">def</span> <span class="fn">organize</span>(path):</span>
+          <span class="cl i1">os.makedirs(os.path.join(path, <span class="s">"sorted"</span>), exist_ok=<span class="k">True</span>)</span>
           <span class="cl i1"><span class="k">for</span> f <span class="k">in</span> os.listdir(path):</span>
-          <span class="cl i2">shutil.move(f, <span class="s">"sorted/"</span>)</span>
+          <span class="cl i2">shutil.move(os.path.join(path, f), os.path.join(path, <span class="s">"sorted"</span>))</span>
           <span class="cl"><span class="fn">organize</span>(<span class="s">"./files"</span>)</span>
         </div>
       </div>
