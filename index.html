@@ -303,7 +303,7 @@ html:not(.js) .nav-toggle{display:none}
          reduced-motion visitors (who never see it play) never fetch the
          2.3 MB file. play() fetches on demand, so normal playback is
          unaffected. -->
-    <video playsinline muted preload="none" aria-hidden="true">
+    <video playsinline muted loop preload="none" aria-hidden="true">
       <source src="assets/welcome.mp4" type="video/mp4" />
     </video>
     <div class="video-fallback"><div class="person">Ashu Dhanda — Creative Developer</div></div>
@@ -477,13 +477,14 @@ html:not(.js) .nav-toggle{display:none}
     v.addEventListener('loadeddata',hideFb);v.addEventListener('playing',hideFb);v.addEventListener('canplay',hideFb);
     v.addEventListener('error',showFb);var s=v.querySelector('source');if(s)s.addEventListener('error',showFb);
     if(v.readyState>=2&&!reduceMotion)hideFb();
-    var plays=0,capped=false;
     // Start muted so play() succeeds under browser autoplay policy; sound
     // returns on the first real interaction, or via the unmute button. The
     // kick guard matters: a pointerdown on the unmute button must not unmute
     // first, or the button's own toggle would immediately mute it again.
-    // No keydown here on purpose: Tab/arrow navigation must never unmute
-    // the video — keyboard users unmute with the button instead.
+    // The sound toggle is excluded too: muting the click pop must not
+    // unmute the video as a side effect. No keydown here on purpose:
+    // Tab/arrow navigation must never unmute the video — keyboard users
+    // unmute with the button instead.
     v.muted=true;syncBtn();
     /* A looping hero video is time-based motion, so under
        prefers-reduced-motion it must not autoplay — the static fallback
@@ -491,9 +492,8 @@ html:not(.js) .nav-toggle{display:none}
        explicitly, and the first-interaction kick below is skipped too,
        or a scroll would start it behind the user's back. */
     if(!reduceMotion){v.play().catch(function(){});}
-    function kick(e){if(capped||reduceMotion)return;if(e&&e.target&&e.target.closest&&e.target.closest('#unmuteBtn,#soundBtn'))return;v.muted=false;v.play().catch(function(){});syncBtn();}
+    function kick(e){if(reduceMotion)return;if(e&&e.target&&e.target.closest&&e.target.closest('#unmuteBtn,#soundBtn'))return;v.muted=false;v.play().catch(function(){});syncBtn();}
     ['pointerdown','wheel','touchstart'].forEach(function(ev){window.addEventListener(ev,kick,{once:true});});
-    v.addEventListener('ended',function(){plays++;if(plays<2){v.currentTime=0;v.play().catch(function(){});}else{capped=true;v.muted=true;v.loop=true;v.currentTime=0;v.play().catch(function(){});syncBtn();}});
     syncBtn();
   }
   if(b){b.addEventListener('click',function(){if(!v)return;v.muted=!v.muted;if(!v.muted){v.play().catch(function(){});}syncBtn();});}})();
