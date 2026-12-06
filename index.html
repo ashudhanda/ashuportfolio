@@ -702,6 +702,11 @@ if(window.gsap){
   function setOpen(open){btn.setAttribute('aria-expanded',String(open));menu.classList.toggle('open',open);document.body.style.overflow=open?'hidden':'';}
   btn.addEventListener('click',function(){setOpen(!isOpen());});
   menu.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('a'))setOpen(false);});
+  /* The "Let's talk" CTA lives in the nav but outside the menu list, so
+     tapping it never hit the menu's click handler — the menu stayed open
+     and body scroll stayed locked while the page scrolled to #contact. */
+  var cta=document.querySelector('nav .cta');
+  if(cta)cta.addEventListener('click',function(){setOpen(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen()){setOpen(false);btn.focus();}});
   window.addEventListener('resize',function(){if(window.innerWidth>820&&isOpen())setOpen(false);});
 })();
