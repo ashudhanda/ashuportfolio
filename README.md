@@ -11,10 +11,10 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - Sound toggle — mute the WebAudio click pop (bottom left)
 - Reduced motion — CSS animation and smooth scrolling switch off under `prefers-reduced-motion`
 - Skip link — the first Tab stop jumps straight to the main content and moves keyboard focus there
-- Mobile menu — below 820px the nav collapses to a toggle button (Escape closes it); body scroll locks while it is open, and it closes on resize past 820px
+- Mobile menu — below 820px the nav collapses to a toggle button (Escape closes it); body scroll locks while it is open, and it closes on resize past 820px; it also closes when the Let's talk CTA is tapped — the CTA sits outside the menu list, so tapping it used to leave the menu open with body scroll locked
 - In-page anchors — nav and hero links scroll smoothly through Lenis (native smooth scroll when Lenis is off) and land below the fixed nav; Back to the plain URL scrolls back to the top
 - Anchor + back-to-top routing — actually runs through Lenis now; `window.lenis` was never assigned, so every anchor silently fell back to native smooth scroll
-- Hero video — `preload="none"`, so the 2.3 MB file downloads only when JS starts playback, and no `autoplay` attribute, so the reduced-motion guard is real instead of being defeated by the attribute
+- Hero video — `preload="none"`, so the 2.3 MB file downloads only when JS starts playback, and no `autoplay` attribute, so the reduced-motion guard is real instead of being defeated by the attribute; it loops via the `loop` attribute now (the old plays/capped `ended` handler restarted it by hand and force-muted it after two plays even when the user had unmuted it), and the first click on the sound toggle no longer unmutes it as a side effect
 - `404.html` — branded not-found page (noindex) served by GitHub Pages, with a back-home link
 - Project code samples — the Automation Toolkit snippet joins paths and creates `sorted/` before moving files (it used to move bare filenames and crashed)
 - Back to top — scrolls through Lenis when it is running, so it never fights the smooth-scroll loop (native smooth scroll otherwise)
@@ -34,6 +34,7 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - **CSS3** — glassmorphism styling and layout
 - **JavaScript** — interactivity
 - **GSAP** — scroll-based and timeline animations
+- **Lenis** — smooth scrolling, wired into ScrollTrigger
 
 ## 📄 What's on the page
 
