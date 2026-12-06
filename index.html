@@ -491,7 +491,7 @@ html:not(.js) .nav-toggle{display:none}
        explicitly, and the first-interaction kick below is skipped too,
        or a scroll would start it behind the user's back. */
     if(!reduceMotion){v.play().catch(function(){});}
-    function kick(e){if(capped||reduceMotion)return;if(e&&e.target&&e.target.closest&&e.target.closest('#unmuteBtn'))return;v.muted=false;v.play().catch(function(){});syncBtn();}
+    function kick(e){if(capped||reduceMotion)return;if(e&&e.target&&e.target.closest&&e.target.closest('#unmuteBtn,#soundBtn'))return;v.muted=false;v.play().catch(function(){});syncBtn();}
     ['pointerdown','wheel','touchstart'].forEach(function(ev){window.addEventListener(ev,kick,{once:true});});
     v.addEventListener('ended',function(){plays++;if(plays<2){v.currentTime=0;v.play().catch(function(){});}else{capped=true;v.muted=true;v.loop=true;v.currentTime=0;v.play().catch(function(){});syncBtn();}});
     syncBtn();
