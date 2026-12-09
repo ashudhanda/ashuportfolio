@@ -126,6 +126,7 @@ footer{position:relative;z-index:1}
 .video-fallback .person{font-family:var(--display);color:#8a80c8;text-align:center;font-size:15px}
 .video-fade{position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 24%,rgba(243,241,251,.9) 46%,rgba(243,241,251,.5) 64%,rgba(243,241,251,0) 88%),linear-gradient(0deg,var(--bg),transparent 22%),linear-gradient(180deg,var(--bg),transparent 16%)}
 .unmute{position:absolute;bottom:22px;right:22px;z-index:6;padding:10px 16px;border-radius:12px;font-size:13px;cursor:none;display:flex;align-items:center;gap:8px;color:var(--text)}
+.unmute:disabled{opacity:.45}
 .scroll-ind{position:absolute;bottom:26px;left:max(5vw,150px);z-index:6;font-size:12px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:10px}
 .scroll-ind .mouse{width:22px;height:36px;border:2px solid var(--muted);border-radius:12px;position:relative}
 .scroll-ind .mouse::after{content:'';position:absolute;top:7px;left:50%;transform:translateX(-50%);width:4px;height:7px;border-radius:2px;background:var(--muted);animation:wheel 1.4s ease-in-out infinite}
@@ -474,14 +475,18 @@ html:not(.js) .nav-toggle{display:none}
 /* ===== Video unmute ===== */
 (function(){var v=document.querySelector('.hero-media video');var b=document.getElementById('unmuteBtn');var fb=document.querySelector('.video-fallback');
   var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var videoFailed=false;
   function hideFb(){if(fb)fb.style.display='none';}
   function showFb(){if(fb)fb.style.display='flex';}
+  /* A failed video has nothing to unmute: retire the button instead of
+     letting its label flip to "Mute" while the fallback panel shows. */
+  function markFailed(){videoFailed=true;showFb();if(b)b.disabled=true;}
   /* The visible label is emoji + text, which screen readers announce
      awkwardly — expose the same state as a plain accessible label. */
   function syncBtn(){if(!b)return;b.innerHTML=(v&&v.muted)?'🔇 Unmute':'🔊 Mute';b.setAttribute('aria-label',(v&&v.muted)?'Unmute video':'Mute video');}
   if(v){
     v.addEventListener('loadeddata',hideFb);v.addEventListener('playing',hideFb);v.addEventListener('canplay',hideFb);
-    v.addEventListener('error',showFb);var s=v.querySelector('source');if(s)s.addEventListener('error',showFb);
+    v.addEventListener('error',markFailed);var s=v.querySelector('source');if(s)s.addEventListener('error',markFailed);
     if(v.readyState>=2&&!reduceMotion)hideFb();
     // Start muted so play() succeeds under browser autoplay policy; sound
     // returns on the first real interaction, or via the unmute button. The
@@ -503,11 +508,11 @@ html:not(.js) .nav-toggle{display:none}
        unmute) would spend the one shot, and no later interaction would
        ever start the sound. Wheel listeners are passive: nothing here
        calls preventDefault. */
-    function kick(e){if(reduceMotion)return;if(e&&e.target&&e.target.closest&&e.target.closest('#unmuteBtn,#soundBtn'))return;v.muted=false;v.play().catch(function(){});syncBtn();['pointerdown','wheel','touchstart'].forEach(function(ev){window.removeEventListener(ev,kick);});}
+    function kick(e){if(reduceMotion||videoFailed)return;if(e&&e.target&&e.target.closest&&e.target.closest('#unmuteBtn,#soundBtn'))return;v.muted=false;v.play().catch(function(){});syncBtn();['pointerdown','wheel','touchstart'].forEach(function(ev){window.removeEventListener(ev,kick);});}
     ['pointerdown','wheel','touchstart'].forEach(function(ev){window.addEventListener(ev,kick,{passive:true});});
     syncBtn();
   }
-  if(b){b.addEventListener('click',function(){if(!v)return;v.muted=!v.muted;if(!v.muted){v.play().catch(function(){});}syncBtn();});}})();
+  if(b){b.addEventListener('click',function(){if(!v||videoFailed)return;v.muted=!v.muted;if(!v.muted){v.play().catch(function(){});}syncBtn();});}})();
 
 /* ===== Split hero words for reveal ===== */
 document.querySelectorAll('[data-split]').forEach(function(el){el.innerHTML=el.textContent.trim().split(' ').map(function(w){return '<span class="word"><span>'+w+'</span></span>';}).join(' ');});
