@@ -72,8 +72,8 @@ h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;letter-spac
 .liquid-layer{position:absolute;inset:-8px;border-radius:inherit;z-index:0;filter:url(#glassDistort);background:linear-gradient(135deg,rgba(179,168,255,.55),rgba(255,190,214,.5),rgba(168,240,230,.45));opacity:.6}
 .contact-card>*:not(.liquid-layer){position:relative;z-index:1}
 /* custom cursor: blend-difference ring + dot (modern, no trail) */
-#cursorRing{position:fixed;top:0;left:0;width:38px;height:38px;border:1.6px solid #fff;border-radius:50%;transform:translate(-50%,-50%);z-index:900;pointer-events:none;mix-blend-mode:difference;transition:width .28s cubic-bezier(.22,1,.36,1),height .28s cubic-bezier(.22,1,.36,1),background-color .28s,border-color .28s,opacity .3s}
-#cursorDot{position:fixed;top:0;left:0;width:7px;height:7px;background:#fff;border-radius:50%;transform:translate(-50%,-50%);z-index:901;pointer-events:none;mix-blend-mode:difference;transition:opacity .2s}
+#cursorRing{position:fixed;top:0;left:0;width:38px;height:38px;border:1.6px solid #fff;border-radius:50%;transform:translate(-50%,-50%);z-index:900;pointer-events:none;mix-blend-mode:difference;transition:width .28s cubic-bezier(.22,1,.36,1),height .28s cubic-bezier(.22,1,.36,1),background-color .28s,border-color .28s,opacity .3s;opacity:0}
+#cursorDot{position:fixed;top:0;left:0;width:7px;height:7px;background:#fff;border-radius:50%;transform:translate(-50%,-50%);z-index:901;pointer-events:none;mix-blend-mode:difference;transition:opacity .2s;opacity:0}
 #cursorRing.hover{width:66px;height:66px;background:#fff;border-color:#fff}
 #cursorDot.hide{opacity:0}
 /* sound toggle button */
@@ -456,11 +456,14 @@ html:not(.js) .nav-toggle{display:none}
 (function(){
   /* On coarse pointers the ring/dot are display:none (see the CSS media
      query), so there is nothing to move — skip the rAF loop and the
-     listeners entirely instead of animating hidden nodes forever. */
+     listeners entirely instead of animating hidden nodes forever. The
+     ring/dot also start at opacity 0: they sit at the top-left corner
+     until the first mousemove, and a stray arc in the corner is worse
+     than no cursor at all. */
   if(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)return;
   var ring=document.getElementById('cursorRing'),dot=document.getElementById('cursorDot');if(!ring||!dot)return;
-  var mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
-  window.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;dot.style.transform='translate('+mx+'px,'+my+'px) translate(-50%,-50%)';});
+  var mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my,shown=false;
+  window.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;dot.style.transform='translate('+mx+'px,'+my+'px) translate(-50%,-50%)';if(!shown){shown=true;ring.style.opacity=1;dot.style.opacity=1;}});
   function loop(){rx+=(mx-rx)*0.16;ry+=(my-ry)*0.16;ring.style.transform='translate('+rx+'px,'+ry+'px) translate(-50%,-50%)';requestAnimationFrame(loop);}
   loop();
   document.querySelectorAll('a,button,.magnetic,.skill-card,.project-card').forEach(function(el){el.addEventListener('mouseenter',function(){ring.classList.add('hover');dot.classList.add('hide');});el.addEventListener('mouseleave',function(){ring.classList.remove('hover');dot.classList.remove('hide');});});
