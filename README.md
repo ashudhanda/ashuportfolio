@@ -14,12 +14,14 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - Mobile menu — below 820px the nav collapses to a toggle button (Escape closes it); body scroll locks while it is open, and it closes on resize past 820px; it also closes when the Let's talk CTA is tapped — the CTA sits outside the menu list, so tapping it used to leave the menu open with body scroll locked
 - In-page anchors — nav and hero links scroll smoothly through Lenis (native smooth scroll when Lenis is off) and land below the fixed nav; Back to the plain URL scrolls back to the top
 - Anchor + back-to-top routing — actually runs through Lenis now; `window.lenis` was never assigned, so every anchor silently fell back to native smooth scroll
-- Hero video — `preload="none"`, so the 2.3 MB file downloads only when JS starts playback, and no `autoplay` attribute, so the reduced-motion guard is real instead of being defeated by the attribute; it loops via the `loop` attribute now (the old plays/capped `ended` handler restarted it by hand and force-muted it after two plays even when the user had unmuted it), and the first click on the sound toggle no longer unmutes it as a side effect
+- Hero video — `preload="none"`, so the 2.3 MB file downloads only when JS starts playback, and no `autoplay` attribute, so the reduced-motion guard is real instead of being defeated by the attribute; it loops via the `loop` attribute now (the old plays/capped `ended` handler restarted it by hand and force-muted it after two plays even when the user had unmuted it), and the first click on the sound toggle no longer unmutes it as a side effect; the first-interaction kick unregisters only after a real unmute, so a first click on the unmute/sound buttons no longer spends the one shot, and the wheel listener is passive
+- Unmute button — retires (disabled and dimmed) if the hero video fails to load, instead of flipping its label to "Mute" while the fallback panel shows; the first-interaction kick and the button both ignore a failed video
+- Custom cursor — the ring and dot start transparent and fade in on the first mousemove, so no stray arc sits in the top-left corner before the mouse moves (they were parked at 0,0 until then)
 - `404.html` — branded not-found page (noindex) served by GitHub Pages, with a back-home link
 - Project code samples — the Automation Toolkit snippet joins paths and creates `sorted/` before moving files (it used to move bare filenames and crashed)
 - Back to top — scrolls through Lenis when it is running, so it never fights the smooth-scroll loop (native smooth scroll otherwise)
 - Favicon + `og:url` — inline SVG favicon and the canonical URL of the live GitHub Pages site
-- Open Graph image — `assets/og-image.png` (1200×630) is the link-preview image, with `og:image:width`/`height`/`alt`; Twitter Card is `summary_large_image`
+- Open Graph image — `assets/og-image.png` (1200×630) is the link-preview image, with `og:image:width`/`height`/`alt`; Twitter Card is `summary_large_image` with `twitter:image:alt`; `og:site_name` names the site in previews
 - Canonical link — points at the live GitHub Pages URL
 - `robots.txt` + `sitemap.xml` — crawlers allowed everywhere; the sitemap lists the single page
 - JSON-LD — `Person` structured data (name, role, Chitkara affiliation, LinkedIn/Instagram/GitHub profiles)
