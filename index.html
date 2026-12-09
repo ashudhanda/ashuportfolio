@@ -495,8 +495,13 @@ html:not(.js) .nav-toggle{display:none}
        explicitly, and the first-interaction kick below is skipped too,
        or a scroll would start it behind the user's back. */
     if(!reduceMotion){v.play().catch(function(){});}
-    function kick(e){if(reduceMotion)return;if(e&&e.target&&e.target.closest&&e.target.closest('#unmuteBtn,#soundBtn'))return;v.muted=false;v.play().catch(function(){});syncBtn();}
-    ['pointerdown','wheel','touchstart'].forEach(function(ev){window.addEventListener(ev,kick,{once:true});});
+    /* The listeners unregister only after a real unmute: with {once:true}
+       the very first click on the unmute/sound buttons (which must NOT
+       unmute) would spend the one shot, and no later interaction would
+       ever start the sound. Wheel listeners are passive: nothing here
+       calls preventDefault. */
+    function kick(e){if(reduceMotion)return;if(e&&e.target&&e.target.closest&&e.target.closest('#unmuteBtn,#soundBtn'))return;v.muted=false;v.play().catch(function(){});syncBtn();['pointerdown','wheel','touchstart'].forEach(function(ev){window.removeEventListener(ev,kick);});}
+    ['pointerdown','wheel','touchstart'].forEach(function(ev){window.addEventListener(ev,kick,{passive:true});});
     syncBtn();
   }
   if(b){b.addEventListener('click',function(){if(!v)return;v.muted=!v.muted;if(!v.muted){v.play().catch(function(){});}syncBtn();});}})();
