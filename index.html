@@ -615,10 +615,14 @@ if(window.gsap&&window.ScrollTrigger){
     gsap.to('.orb.c',{x:x*40,y:y*-40,duration:1.2,ease:'power2.out'});
   });
 
+  /* Magnetic pull and card tilt are pointer-follow motion driven from JS,
+     so the CSS reduced-motion switch does not cover them — skip both. */
+  if(!reduceMotion){
   document.querySelectorAll('.magnetic').forEach(function(el){
     el.addEventListener('mousemove',function(e){var r=el.getBoundingClientRect();var x=e.clientX-r.left-r.width/2;var y=e.clientY-r.top-r.height/2;gsap.to(el,{x:x*.4,y:y*.5,duration:.4,ease:'power2.out'});});
     el.addEventListener('mouseleave',function(){gsap.to(el,{x:0,y:0,duration:.5,ease:'elastic.out(1,0.4)'});});
   });
+  }
 
   gsap.fromTo('.name-big',{scale:0.7,opacity:0,rotateX:40},{scale:1,opacity:1,rotateX:0,ease:'power3.out',scrollTrigger:{trigger:'#name-reveal',start:'top 80%',end:'center center',scrub:1}});
   if(!reduceMotion){
@@ -644,7 +648,7 @@ if(window.gsap&&window.ScrollTrigger){
      (y: 60 -> -60), which rewrites style.transform on every scroll tick
      and wipes the tilt. The inner .win has no GSAP transform, so the
      tilt survives there. */
-  document.querySelectorAll('.tilt').forEach(function(c){var t=c.querySelector('.win')||c;c.addEventListener('mousemove',function(e){var r=c.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5;var y=(e.clientY-r.top)/r.height-.5;t.style.transform='perspective(900px) rotateY('+(x*8)+'deg) rotateX('+(-y*8)+'deg) scale(1.02)';});c.addEventListener('mouseleave',function(){t.style.transform='perspective(900px) rotateY(0) rotateX(0)';});});
+  if(!reduceMotion)document.querySelectorAll('.tilt').forEach(function(c){var t=c.querySelector('.win')||c;c.addEventListener('mousemove',function(e){var r=c.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5;var y=(e.clientY-r.top)/r.height-.5;t.style.transform='perspective(900px) rotateY('+(x*8)+'deg) rotateX('+(-y*8)+'deg) scale(1.02)';});c.addEventListener('mouseleave',function(){t.style.transform='perspective(900px) rotateY(0) rotateX(0)';});});
 
   if(!reduceMotion){
   gsap.utils.toArray('.mask-inner').forEach(function(s){gsap.from(s,{yPercent:118,duration:1.1,ease:'power4.out',scrollTrigger:{trigger:s,start:'top 90%'}});});
