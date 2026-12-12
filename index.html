@@ -590,7 +590,10 @@ document.querySelectorAll('.mask-reveal').forEach(function(el){if(el.querySelect
   if(document.fonts&&document.fonts.ready){document.fonts.ready.then(function(){build();});}
 })();
 
-if(window.gsap){
+/* Both must be present: if the GSAP CDN loads but ScrollTrigger fails,
+   registerPlugin(ScrollTrigger) throws a ReferenceError and kills every
+   handler below in this script (anchors, nav menu, back-to-top). */
+if(window.gsap&&window.ScrollTrigger){
   gsap.registerPlugin(ScrollTrigger);
   /* CSS already kills CSS animations under reduced motion, but GSAP drives
      transforms from JS, so skip the timed and enter animations here too.
