@@ -628,7 +628,14 @@ if(window.gsap&&window.ScrollTrigger){
   }
 
   var track=document.querySelector('.skills-track');
-  if(track){var scrollLen=track.scrollWidth-innerWidth+(innerWidth*0.1);gsap.to(track,{x:-scrollLen,ease:'none',scrollTrigger:{trigger:'#skills',start:'top top',end:'+='+scrollLen,scrub:1,pin:true,anticipatePin:1}});}
+  if(track){
+    /* Function-based values + invalidateOnRefresh: the scroll length
+       depends on viewport width and card widths, so a number measured
+       once at load goes stale on resize/rotate or a late font swap and
+       the track stops short of the last card (or overshoots past it). */
+    var getScrollLen=function(){return track.scrollWidth-innerWidth+(innerWidth*0.1);};
+    gsap.to(track,{x:function(){return -getScrollLen();},ease:'none',scrollTrigger:{trigger:'#skills',start:'top top',end:function(){return '+='+getScrollLen();},scrub:1,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
+  }
   var fill=document.getElementById('tlFill');
   if(fill){gsap.to(fill,{height:'100%',ease:'none',scrollTrigger:{trigger:'.timeline',start:'top 60%',end:'bottom 70%',scrub:1}});}
   gsap.utils.toArray('.project-media').forEach(function(el){gsap.fromTo(el,{y:60},{y:-60,ease:'none',scrollTrigger:{trigger:el,start:'top bottom',end:'bottom top',scrub:1}});});
