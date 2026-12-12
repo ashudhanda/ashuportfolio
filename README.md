@@ -11,13 +11,13 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - Sound toggle — mute the WebAudio click pop (bottom left)
 - Reduced motion — CSS animation and smooth scrolling switch off under `prefers-reduced-motion`
 - Skip link — the first Tab stop jumps straight to the main content and moves keyboard focus there
-- Mobile menu — below 820px the nav collapses to a toggle button (Escape closes it); body scroll locks while it is open, and it closes on resize past 820px; it also closes when the Let's talk CTA is tapped — the CTA sits outside the menu list, so tapping it used to leave the menu open with body scroll locked
+- Mobile menu — below 820px the nav collapses to a toggle button (Escape closes it); body scroll locks while it is open and Lenis is stopped too (`overflow: hidden` alone did not stop its wheel handling, so the page scrolled behind the menu); it closes on resize past 820px and when the Let's talk CTA is tapped — the CTA sits outside the menu list, so tapping it used to leave the menu open with body scroll locked
 - In-page anchors — nav and hero links scroll smoothly through Lenis (native smooth scroll when Lenis is off) and land below the fixed nav; Back to the plain URL scrolls back to the top
 - Anchor + back-to-top routing — actually runs through Lenis now; `window.lenis` was never assigned, so every anchor silently fell back to native smooth scroll
 - Hero video — `preload="none"`, so the 2.3 MB file downloads only when JS starts playback, and no `autoplay` attribute, so the reduced-motion guard is real instead of being defeated by the attribute; it loops via the `loop` attribute now (the old plays/capped `ended` handler restarted it by hand and force-muted it after two plays even when the user had unmuted it), and the first click on the sound toggle no longer unmutes it as a side effect; the first-interaction kick unregisters only after a real unmute, so a first click on the unmute/sound buttons no longer spends the one shot, and the wheel listener is passive
 - Unmute button — retires (disabled and dimmed) if the hero video fails to load, instead of flipping its label to "Mute" while the fallback panel shows; the first-interaction kick and the button both ignore a failed video
 - Custom cursor — the ring and dot start transparent and fade in on the first mousemove, so no stray arc sits in the top-left corner before the mouse moves (they were parked at 0,0 until then)
-- `404.html` — branded not-found page (noindex) served by GitHub Pages, with a back-home link
+- `404.html` — branded not-found page (noindex) served by GitHub Pages, with a back-home link to the absolute `/ashuportfolio/` path (a relative `./` pointed into the missing nested path, since Pages serves the 404 at the requested URL)
 - Project code samples — the Automation Toolkit snippet joins paths and creates `sorted/` before moving files (it used to move bare filenames and crashed)
 - Back to top — scrolls through Lenis when it is running, so it never fights the smooth-scroll loop (native smooth scroll otherwise)
 - Favicon + `og:url` — inline SVG favicon and the canonical URL of the live GitHub Pages site
@@ -25,10 +25,13 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - Canonical link — points at the live GitHub Pages URL
 - `robots.txt` + `sitemap.xml` — crawlers allowed everywhere; the sitemap lists the single page
 - JSON-LD — `Person` structured data (name, role, Chitkara affiliation, LinkedIn/Instagram/GitHub profiles)
-- Nav scroll-spy — the link to the section in view carries `aria-current`, including the Let's talk link to the contact section
+- Nav scroll-spy — the link to the section in view carries `aria-current`, including the Let's talk link to the contact section; scrolling back to the hero clears it instead of leaving the last section marked
 - Anchor hash sync — clicking a nav/hero link updates the URL hash, so sections are deep-linkable and Back works
 - Scroll indicator — starts clear of the fixed sound button and its "Sound" label (`left: max(5vw, 150px)`); hidden below 820px, where it printed over the button
 - Project tilt — the mock window inside each project card tilts with the mouse; the card itself keeps its scroll parallax
+- CDN resilience — the animation block needs both GSAP and ScrollTrigger; if ScrollTrigger alone fails to load, anchors, the mobile menu and back-to-top still work instead of dying with it
+- Skills track — its scroll length is re-measured on resize/rotate (`invalidateOnRefresh`), so the last card is never cut short by a stale measurement
+- Anchor hashes — a pasted hash that is not a valid CSS selector (like `#:foo`) is ignored instead of throwing in the scroll handler
 
 ## 🛠 Tech Stack
 
@@ -60,7 +63,7 @@ No build step — everything runs from the single `index.html`:
 ## ♿ Accessibility
 
 - **No-JS fallback** — the loader overlay is removed when JavaScript is off, so the page stays readable; the unmute and sound buttons are hidden too (dead controls without JS)
-- **Reduced motion** — CSS animation and smooth scrolling switch off under `prefers-reduced-motion`, and the timed GSAP intro/enter animations, the orb parallax and the scroll-velocity skew are skipped too (scroll-linked motion follows the scroll position); back-to-top also scrolls instantly instead of smoothly; the looping hero video does not autoplay either (the static fallback panel stays) — it still starts from the unmute button, and scrolling no longer starts it behind the user's back; `preload="none"` also means the 2.3 MB video file is never fetched for reduced-motion visitors
+- **Reduced motion** — CSS animation and smooth scrolling switch off under `prefers-reduced-motion`, and the timed GSAP intro/enter animations, the orb parallax, the scroll-velocity skew, the magnetic button pull and the project-card tilt are skipped too (scroll-linked motion follows the scroll position); back-to-top also scrolls instantly instead of smoothly; the looping hero video does not autoplay either (the static fallback panel stays) — it still starts from the unmute button, and scrolling no longer starts it behind the user's back; `preload="none"` also means the 2.3 MB video file is never fetched for reduced-motion visitors
 - **Focus** — keyboard users get a visible accent outline (`:focus-visible`) instead of the browser default
 - **Touch devices** — the custom cursor ring/dot are hidden and the native pointer returns (they used to sit frozen mid-screen, since they only move on mousemove); the cursor animation loop does not even start on coarse pointers
 - **Unmute button** — exposes its state as an accessible label (Unmute video / Mute video) instead of emoji alone
