@@ -32,7 +32,10 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   <div class="code">404</div>
   <h2>This page drifted off the map.</h2>
   <p>The link you followed doesn't point anywhere on this site any more. The portfolio itself is still right where you left it.</p>
-  <a class="btn" href="./">Back home</a>
+  <!-- Absolute path, not "./": GitHub Pages serves this file at the
+       requested URL, so on a nested miss like /ashuportfolio/a/b a
+       relative "./" would point at /ashuportfolio/a/, not home. -->
+  <a class="btn" href="/ashuportfolio/">Back home</a>
 </main>
 </body>
 </html>
