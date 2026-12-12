@@ -730,7 +730,12 @@ if(window.gsap&&window.ScrollTrigger){
   /* Lock body scroll while the dropdown is open, and drop the menu when
      the viewport grows past the 820px breakpoint — the toggle is hidden
      there, so a stale aria-expanded="true" would otherwise linger. */
-  function setOpen(open){btn.setAttribute('aria-expanded',String(open));menu.classList.toggle('open',open);document.body.style.overflow=open?'hidden':'';}
+  function setOpen(open){btn.setAttribute('aria-expanded',String(open));menu.classList.toggle('open',open);document.body.style.overflow=open?'hidden':'';
+    /* overflow:hidden does not stop Lenis, which handles wheel input
+       itself — without stop()/start() the page keeps scrolling behind
+       the open menu. */
+    if(window.lenis){if(open&&window.lenis.stop)window.lenis.stop();else if(!open&&window.lenis.start)window.lenis.start();}
+  }
   btn.addEventListener('click',function(){setOpen(!isOpen());});
   menu.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('a'))setOpen(false);});
   /* The "Let's talk" CTA lives in the nav but outside the menu list, so
