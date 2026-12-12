@@ -657,7 +657,10 @@ if(window.gsap){
 (function(){
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function scrollToId(id){
-    var target=document.querySelector(id);
+    /* getElementById, not querySelector(id): a pasted hash like #:foo or
+       #123 is not a valid CSS selector, and querySelector would throw
+       inside the hashchange handler instead of just finding nothing. */
+    var target=document.getElementById(id.slice(1));
     if(!target)return false;
     if(window.lenis&&window.lenis.scrollTo){window.lenis.scrollTo(target,{offset:-96});}
     else if(target.scrollIntoView){target.scrollIntoView({behavior:reduce?'auto':'smooth'});}
