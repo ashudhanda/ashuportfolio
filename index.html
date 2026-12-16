@@ -729,12 +729,15 @@ if(window.gsap&&window.ScrollTrigger){
   }
   var io=new IntersectionObserver(function(entries){
     entries.forEach(function(en){if(!en.isIntersecting)return;
-      /* The hero has no nav link: reaching it must clear aria-current,
-         or the last section visited stays marked at the top of the page. */
-      if(en.target.id==='hero')setCurrent(null);else setCurrent(en.target.id);});
+      /* The hero and the name-reveal have no nav link: reaching either
+         must clear aria-current, or the last section visited stays
+         marked — scrolling up from About into the name-reveal left
+         About marked while the big name filled the screen. */
+      if(en.target.id==='hero'||en.target.id==='name-reveal')setCurrent(null);else setCurrent(en.target.id);});
   },{rootMargin:'-45% 0px -50% 0px'});
   ids.forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el);});
   var hero=document.getElementById('hero');if(hero)io.observe(hero);
+  var nameReveal=document.getElementById('name-reveal');if(nameReveal)io.observe(nameReveal);
 })();
 
 /* ===== Mobile nav menu (below 820px the links are hidden until the toggle opens them) ===== */
