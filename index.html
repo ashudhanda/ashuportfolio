@@ -556,6 +556,12 @@ document.querySelectorAll('.mask-reveal').forEach(function(el){if(el.querySelect
   }
   var soundOn=true;
   var soundBtn=document.getElementById('soundBtn');
+  /* Remember the toggle across visits: muting the pop once should not
+     need redoing on every load. localStorage can throw (private mode,
+     storage disabled), so guard both directions and fall back to on. */
+  try{if(window.localStorage&&window.localStorage.getItem('ashu-click-sound')==='off')soundOn=false;}catch(e){}
+  function syncSound(){if(!soundBtn)return;soundBtn.classList.toggle('on',soundOn);soundBtn.setAttribute('aria-pressed',String(soundOn));}
+  syncSound();
   document.addEventListener('click',function(e){
     if(!soundOn)return;
     if(e.target&&e.target.closest&&e.target.closest('#soundBtn'))return;
@@ -563,8 +569,8 @@ document.querySelectorAll('.mask-reveal').forEach(function(el){if(el.querySelect
   });
   if(soundBtn){soundBtn.addEventListener('click',function(){
     soundOn=!soundOn;
-    soundBtn.classList.toggle('on',soundOn);
-    soundBtn.setAttribute('aria-pressed',String(soundOn));
+    syncSound();
+    try{if(window.localStorage)window.localStorage.setItem('ashu-click-sound',soundOn?'on':'off');}catch(e){}
   });}
 })();
 
