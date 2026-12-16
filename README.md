@@ -8,14 +8,16 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - 3D motion effects and depth
 - Glassmorphism UI design
 - Custom interactions and transitions
-- Sound toggle — mute the WebAudio click pop (bottom left)
+- Sound toggle — mute the WebAudio click pop (bottom left); the choice is remembered across visits (`localStorage`, guarded so private-mode storage failures just fall back to sound on)
 - Reduced motion — CSS animation and smooth scrolling switch off under `prefers-reduced-motion`
 - Skip link — the first Tab stop jumps straight to the main content and moves keyboard focus there
-- Mobile menu — below 820px the nav collapses to a toggle button (Escape closes it); body scroll locks while it is open and Lenis is stopped too (`overflow: hidden` alone did not stop its wheel handling, so the page scrolled behind the menu); it closes on resize past 820px and when the Let's talk CTA is tapped — the CTA sits outside the menu list, so tapping it used to leave the menu open with body scroll locked
+- Mobile menu — below 820px the nav collapses to a toggle button (Escape closes it); body scroll locks while it is open and Lenis is stopped too (`overflow: hidden` alone did not stop its wheel handling, so the page scrolled behind the menu); it closes on resize past 820px, when the Let's talk CTA is tapped (the CTA sits outside the menu list, so tapping it used to leave the menu open with body scroll locked), on any click outside the nav, and when keyboard focus tabs out of the nav into the page — both used to strand the page scroll-locked under the still-open dropdown
 - In-page anchors — nav and hero links scroll smoothly through Lenis (native smooth scroll when Lenis is off) and land below the fixed nav; Back to the plain URL scrolls back to the top
 - Anchor + back-to-top routing — actually runs through Lenis now; `window.lenis` was never assigned, so every anchor silently fell back to native smooth scroll
 - Hero video — `preload="none"`, so the 2.3 MB file downloads only when JS starts playback, and no `autoplay` attribute, so the reduced-motion guard is real instead of being defeated by the attribute; it loops via the `loop` attribute now (the old plays/capped `ended` handler restarted it by hand and force-muted it after two plays even when the user had unmuted it), and the first click on the sound toggle no longer unmutes it as a side effect; the first-interaction kick unregisters only after a real unmute, so a first click on the unmute/sound buttons no longer spends the one shot, and the wheel listener is passive
 - Unmute button — retires (disabled and dimmed) if the hero video fails to load, instead of flipping its label to "Mute" while the fallback panel shows; the first-interaction kick and the button both ignore a failed video
+- Hero video pause — the looping video pauses when the hero scrolls off-screen and while the tab is in the background, and resumes on return, instead of decoding frames nobody sees; it only resumes if playback was actually started, so under reduced motion scrolling back never starts it behind the user's back
+- Footer year — updates itself from the clock, so the copyright line never goes stale in January (the markup year remains the no-JS fallback)
 - Custom cursor — the ring and dot start transparent and fade in on the first mousemove, so no stray arc sits in the top-left corner before the mouse moves (they were parked at 0,0 until then)
 - `404.html` — branded not-found page (noindex) served by GitHub Pages, with a back-home link to the absolute `/ashuportfolio/` path (a relative `./` pointed into the missing nested path, since Pages serves the 404 at the requested URL)
 - Project code samples — the Automation Toolkit snippet joins paths and creates `sorted/` before moving files (it used to move bare filenames and crashed)
@@ -25,12 +27,12 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - Canonical link — points at the live GitHub Pages URL
 - `robots.txt` + `sitemap.xml` — crawlers allowed everywhere; the sitemap lists the single page
 - JSON-LD — `Person` structured data (name, role, Chitkara affiliation, LinkedIn/Instagram/GitHub profiles)
-- Nav scroll-spy — the link to the section in view carries `aria-current`, including the Let's talk link to the contact section; scrolling back to the hero clears it instead of leaving the last section marked
+- Nav scroll-spy — the link to the section in view carries `aria-current`, including the Let's talk link to the contact section; scrolling back to the hero — or up from About into the name-reveal, which also has no nav link — clears it instead of leaving the last section marked
 - Anchor hash sync — clicking a nav/hero link updates the URL hash, so sections are deep-linkable and Back works
 - Scroll indicator — starts clear of the fixed sound button and its "Sound" label (`left: max(5vw, 150px)`); hidden below 820px, where it printed over the button
 - Project tilt — the mock window inside each project card tilts with the mouse; the card itself keeps its scroll parallax
 - CDN resilience — the animation block needs both GSAP and ScrollTrigger; if ScrollTrigger alone fails to load, anchors, the mobile menu and back-to-top still work instead of dying with it
-- Skills track — its scroll length is re-measured on resize/rotate (`invalidateOnRefresh`), so the last card is never cut short by a stale measurement
+- Skills track — its scroll length is re-measured on resize/rotate (`invalidateOnRefresh`), so the last card is never cut short by a stale measurement; and if the GSAP pin never starts (CDN blocked, JS off) the track wrap scrolls sideways instead, so cards 2–5 stay reachable rather than clipped by the section's hidden overflow (the wrap only gives up its scrollbar once the pin actually engages)
 - Anchor hashes — a pasted hash that is not a valid CSS selector (like `#:foo`) is ignored instead of throwing in the scroll handler
 
 ## 🛠 Tech Stack
@@ -69,8 +71,9 @@ No build step — everything runs from the single `index.html`:
 - **Unmute button** — exposes its state as an accessible label (Unmute video / Mute video) instead of emoji alone
 - **Landmarks** — page sections sit inside a `<main>` landmark; the nav is labelled
 - **Keyboard** — back-to-top is a real button, so Enter/Space work without extra handlers; pressing Tab never unmutes the hero video (keyboard users unmute with the Unmute button)
-- **Mobile menu** — the toggle button reports `aria-expanded`, closes when a link is tapped or Escape is pressed, and returns focus to the toggle; body scroll locks while it is open, and it closes on resize past 820px
+- **Mobile menu** — the toggle button reports `aria-expanded`, closes when a link is tapped or Escape is pressed, and returns focus to the toggle; body scroll locks while it is open, and it closes on resize past 820px, on clicks outside the nav, and when focus tabs out of the nav into the page
 - **Decorative numbers** — the large background numerals on the skill cards are hidden from assistive tech (the visible `01`–`05` labels already carry the number)
+- **Decorative mock-ups** — the fake code windows on the project cards, the hero video's placeholder panel and the "Scroll to explore" cue are `aria-hidden`: they are visual dressing, and the project cards and headings beside them carry the real text
 
 ## 🚀 Run locally
 
