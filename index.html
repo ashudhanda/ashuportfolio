@@ -318,7 +318,9 @@ html:not(.js) .nav-toggle{display:none}
     <video playsinline muted loop preload="none" aria-hidden="true">
       <source src="assets/welcome.mp4" type="video/mp4" />
     </video>
-    <div class="video-fallback"><div class="person">Ashu Dhanda — Creative Developer</div></div>
+    <!-- Decorative placeholder: its text just repeats the title/h1,
+         so keep it out of the accessibility tree. -->
+    <div class="video-fallback" aria-hidden="true"><div class="person">Ashu Dhanda — Creative Developer</div></div>
     <div class="video-fade"></div>
     <button type="button" class="unmute glass" id="unmuteBtn">🔇 Unmute</button>
   </div>
@@ -333,7 +335,8 @@ html:not(.js) .nav-toggle{display:none}
       </div>
     </div>
   </div>
-  <div class="scroll-ind"><div class="mouse" aria-hidden="true"></div>Scroll to explore</div>
+  <!-- Visual scroll cue only; the text is an instruction for eyes. -->
+  <div class="scroll-ind" aria-hidden="true"><div class="mouse" aria-hidden="true"></div>Scroll to explore</div>
 </section>
 <section id="name-reveal">
   <h2 class="name-big">ASHU DHANDA</h2>
@@ -376,7 +379,10 @@ html:not(.js) .nav-toggle{display:none}
 <section id="projects">
   <div class="shell"><div class="head"><span class="eyebrow">Selected work</span><h2 class="mask-reveal">Projects</h2><p>Scroll down — each project reveals with its own motion.</p></div></div>
   <div class="project"><div class="shell"><div class="project-inner">
-    <div class="project-media pm-web tilt reveal reveal-left">
+    <!-- The project-media windows are decorative mock-ups full of fake
+     code text; hide them from assistive tech — the project card
+     beside each one carries the real description. -->
+    <div class="project-media pm-web tilt reveal reveal-left" aria-hidden="true">
       <div class="win">
         <div class="win-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span class="title">portfolio.html</span></div>
         <div class="wp">
@@ -389,7 +395,7 @@ html:not(.js) .nav-toggle{display:none}
     <div class="project-card glass reveal reveal-right"><span class="eyebrow">01 — Web Experience</span><h3>Animated Portfolio</h3><p>An immersive, scroll-driven personal site with 3D depth, glassmorphism and custom motion. Built with HTML, CSS, JavaScript and GSAP.</p><a href="https://github.com/ashudhanda/ashuportfolio" target="_blank" rel="noopener" class="btn ghost magnetic">View project</a></div>
   </div></div></div>
   <div class="project rev"><div class="shell"><div class="project-inner">
-    <div class="project-media pm-py tilt reveal reveal-right">
+    <div class="project-media pm-py tilt reveal reveal-right" aria-hidden="true">
       <div class="win">
         <div class="win-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span class="title">automation.py</span></div>
         <div class="win-body">
@@ -406,7 +412,7 @@ html:not(.js) .nav-toggle{display:none}
     <div class="project-card glass reveal reveal-left"><span class="eyebrow">02 — Python</span><h3>Automation Toolkit</h3><p>A collection of Python scripts that automate everyday tasks and handle data with ease.</p><span class="btn ghost magnetic" aria-disabled="true">Coming soon</span></div>
   </div></div></div>
   <div class="project"><div class="shell"><div class="project-inner">
-    <div class="project-media pm-c tilt reveal reveal-left">
+    <div class="project-media pm-c tilt reveal reveal-left" aria-hidden="true">
       <div class="win term">
         <div class="win-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span class="title">main.c</span></div>
         <div class="win-body">
