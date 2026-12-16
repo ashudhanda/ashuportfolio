@@ -167,7 +167,13 @@ footer{position:relative;z-index:1}
 
 /* skills */
 #skills{overflow:hidden}
-.skills-track-wrap{position:relative;height:100vh;display:flex;align-items:center}
+/* Fallback when the GSAP pin never starts (CDN blocked, JS off): the
+   track is wider than the viewport and #skills clips overflow, so
+   without a scrollable wrap cards 2-5 are simply unreachable. The
+   wrap scrolls sideways until the pin engages; the GSAP block adds
+   .pinned, which hands overflow back to the transform. */
+.skills-track-wrap{position:relative;height:100vh;display:flex;align-items:center;overflow-x:auto}
+.skills-track-wrap.pinned{overflow-x:hidden}
 .skills-track{display:flex;gap:26px;padding:0 5vw;will-change:transform}
 .skill-card{flex:0 0 350px;height:400px;border-radius:var(--radius);padding:30px;display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden}
 .skill-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--accent-3))}
@@ -637,6 +643,7 @@ if(window.gsap&&window.ScrollTrigger){
        depends on viewport width and card widths, so a number measured
        once at load goes stale on resize/rotate or a late font swap and
        the track stops short of the last card (or overshoots past it). */
+    var wrap=track.parentElement;if(wrap)wrap.classList.add('pinned');
     var getScrollLen=function(){return track.scrollWidth-innerWidth+(innerWidth*0.1);};
     gsap.to(track,{x:function(){return -getScrollLen();},ease:'none',scrollTrigger:{trigger:'#skills',start:'top top',end:function(){return '+='+getScrollLen();},scrub:1,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
   }
