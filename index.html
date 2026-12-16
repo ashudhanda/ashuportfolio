@@ -451,7 +451,7 @@ html:not(.js) .nav-toggle{display:none}
 </section>
 </main>
 <footer>
-  <div>© 2026 Ashu Dhanda</div>
+  <div>© <span id="year">2026</span> Ashu Dhanda</div>
   <button type="button" class="to-top magnetic" aria-label="Back to top">Back to top ↑</button>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -806,6 +806,10 @@ if(window.gsap&&window.ScrollTrigger){
    Without Lenis it is a native smooth scroll, instant under reduced
    motion either way. */
 (function(){var t=document.querySelector('.to-top');if(!t)return;var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;t.addEventListener('click',function(){if(window.lenis&&window.lenis.scrollTo){window.lenis.scrollTo(0,{immediate:reduce});}else{window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});}});})();
+
+/* ===== Footer year: the hardcoded year goes stale every January;
+   JS keeps it current, the markup year stays as the no-JS fallback. ===== */
+(function(){var y=document.getElementById('year');if(y)y.textContent=new Date().getFullYear();})();
 </script>
 </body>
 </html>
