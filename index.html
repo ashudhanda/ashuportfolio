@@ -760,6 +760,17 @@ if(window.gsap&&window.ScrollTrigger){
   if(cta)cta.addEventListener('click',function(){setOpen(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen()){setOpen(false);btn.focus();}});
   window.addEventListener('resize',function(){if(window.innerWidth>820&&isOpen())setOpen(false);});
+  /* A click on page content behind the open menu (a hero button, say)
+     used to leave it open with body scroll locked and Lenis stopped:
+     the anchor scrolled, then the page froze under the dropdown.
+     Clicks outside the nav close it; clicks inside keep the toggle,
+     link and CTA handlers above. */
+  document.addEventListener('click',function(e){if(!isOpen())return;if(e.target&&e.target.closest&&e.target.closest('nav'))return;setOpen(false);});
+  /* Same stranding by keyboard: tabbing past the CTA into the page
+     left the menu open over the content focus had moved into. Focus
+     landing outside the nav closes it; Escape returns focus to the
+     toggle (inside the nav), so that path is unaffected. */
+  document.addEventListener('focusin',function(e){if(!isOpen())return;if(e.target&&e.target.closest&&e.target.closest('nav'))return;setOpen(false);});
 })();
 
 /* ===== Back to top (native button handles Enter/Space) ===== */
