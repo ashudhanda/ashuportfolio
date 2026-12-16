@@ -484,6 +484,13 @@ html:not(.js) .nav-toggle{display:none}
 (function(){var v=document.querySelector('.hero-media video');var b=document.getElementById('unmuteBtn');var fb=document.querySelector('.video-fallback');
   var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var videoFailed=false;
+  /* wantPlay records that playback was actually started (autoplay, the
+     first-interaction kick, or the unmute button). The off-screen pause
+     below resumes only when wantPlay is set, so under reduced motion —
+     where the video starts solely from the unmute button — scrolling
+     back to the hero never starts it behind the user's back. */
+  var wantPlay=false,heroVisible=true;
+  function startPlay(){wantPlay=true;v.play().catch(function(){});}
   function hideFb(){if(fb)fb.style.display='none';}
   function showFb(){if(fb)fb.style.display='flex';}
   /* A failed video has nothing to unmute: retire the button instead of
@@ -510,17 +517,28 @@ html:not(.js) .nav-toggle{display:none}
        panel stays visible instead. The unmute button still starts it
        explicitly, and the first-interaction kick below is skipped too,
        or a scroll would start it behind the user's back. */
-    if(!reduceMotion){v.play().catch(function(){});}
+    if(!reduceMotion){startPlay();}
     /* The listeners unregister only after a real unmute: with {once:true}
        the very first click on the unmute/sound buttons (which must NOT
        unmute) would spend the one shot, and no later interaction would
        ever start the sound. Wheel listeners are passive: nothing here
        calls preventDefault. */
-    function kick(e){if(reduceMotion||videoFailed)return;if(e&&e.target&&e.target.closest&&e.target.closest('#unmuteBtn,#soundBtn'))return;v.muted=false;v.play().catch(function(){});syncBtn();['pointerdown','wheel','touchstart'].forEach(function(ev){window.removeEventListener(ev,kick);});}
+    function kick(e){if(reduceMotion||videoFailed)return;if(e&&e.target&&e.target.closest&&e.target.closest('#unmuteBtn,#soundBtn'))return;v.muted=false;startPlay();syncBtn();['pointerdown','wheel','touchstart'].forEach(function(ev){window.removeEventListener(ev,kick);});}
     ['pointerdown','wheel','touchstart'].forEach(function(ev){window.addEventListener(ev,kick,{passive:true});});
     syncBtn();
   }
-  if(b){b.addEventListener('click',function(){if(!v||videoFailed)return;v.muted=!v.muted;if(!v.muted){v.play().catch(function(){});}syncBtn();});}})();
+  if(b){b.addEventListener('click',function(){if(!v||videoFailed)return;v.muted=!v.muted;if(!v.muted){startPlay();}syncBtn();});}
+  /* A looping hero video keeps decoding frames long after the hero
+     has scrolled away — and in a background tab — for pixels nobody
+     sees. Pause it off-screen and while the tab is hidden, resume on
+     return. The resume paths check wantPlay/videoFailed, so a failed
+     or never-started video stays paused. */
+  if(v&&'IntersectionObserver' in window){
+    var vio=new IntersectionObserver(function(entries){entries.forEach(function(en){heroVisible=en.isIntersecting;if(en.isIntersecting){if(wantPlay&&!videoFailed&&v.paused)startPlay();}else if(!v.paused){v.pause();}});},{threshold:0});
+    vio.observe(v);
+  }
+  document.addEventListener('visibilitychange',function(){if(!v)return;if(document.hidden){if(!v.paused)v.pause();}else if(heroVisible&&wantPlay&&!videoFailed&&v.paused){startPlay();}});
+})();
 
 /* ===== Split hero words for reveal ===== */
 document.querySelectorAll('[data-split]').forEach(function(el){el.innerHTML=el.textContent.trim().split(' ').map(function(w){return '<span class="word"><span>'+w+'</span></span>';}).join(' ');});
