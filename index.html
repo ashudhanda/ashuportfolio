@@ -649,18 +649,21 @@ if(window.gsap&&window.ScrollTrigger){
 
   /* The orb parallax is decorative motion driven from JS, so it is not
      covered by the CSS reduced-motion kill-switch — skip it here too. */
+  /* overwrite:'auto' on every pointer-follow tween below: mousemove
+     fires far faster than these tweens finish, and without it each
+     event stacks another live tween fighting over the same x/y. */
   window.addEventListener('mousemove',function(e){if(reduceMotion)return;var x=(e.clientX/innerWidth-.5),y=(e.clientY/innerHeight-.5);
-    gsap.to('.orb.a',{x:x*60,y:y*60,duration:1.2,ease:'power2.out'});
-    gsap.to('.orb.b',{x:x*-70,y:y*-50,duration:1.2,ease:'power2.out'});
-    gsap.to('.orb.c',{x:x*40,y:y*-40,duration:1.2,ease:'power2.out'});
+    gsap.to('.orb.a',{x:x*60,y:y*60,duration:1.2,ease:'power2.out',overwrite:'auto'});
+    gsap.to('.orb.b',{x:x*-70,y:y*-50,duration:1.2,ease:'power2.out',overwrite:'auto'});
+    gsap.to('.orb.c',{x:x*40,y:y*-40,duration:1.2,ease:'power2.out',overwrite:'auto'});
   });
 
   /* Magnetic pull and card tilt are pointer-follow motion driven from JS,
      so the CSS reduced-motion switch does not cover them — skip both. */
   if(!reduceMotion){
   document.querySelectorAll('.magnetic').forEach(function(el){
-    el.addEventListener('mousemove',function(e){var r=el.getBoundingClientRect();var x=e.clientX-r.left-r.width/2;var y=e.clientY-r.top-r.height/2;gsap.to(el,{x:x*.4,y:y*.5,duration:.4,ease:'power2.out'});});
-    el.addEventListener('mouseleave',function(){gsap.to(el,{x:0,y:0,duration:.5,ease:'elastic.out(1,0.4)'});});
+    el.addEventListener('mousemove',function(e){var r=el.getBoundingClientRect();var x=e.clientX-r.left-r.width/2;var y=e.clientY-r.top-r.height/2;gsap.to(el,{x:x*.4,y:y*.5,duration:.4,ease:'power2.out',overwrite:'auto'});});
+    el.addEventListener('mouseleave',function(){gsap.to(el,{x:0,y:0,duration:.5,ease:'elastic.out(1,0.4)',overwrite:'auto'});});
   });
   }
 
