@@ -174,6 +174,9 @@ footer{position:relative;z-index:1}
    .pinned, which hands overflow back to the transform. */
 .skills-track-wrap{position:relative;height:100vh;display:flex;align-items:center;overflow-x:auto}
 .skills-track-wrap.pinned{overflow-x:hidden}
+/* the unpinned wrap is a keyboard tab stop so its sideways scroll is
+   reachable without a mouse; give it the same visible ring as links */
+.skills-track-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .skills-track{display:flex;gap:26px;padding:0 5vw;will-change:transform}
 .skill-card{flex:0 0 350px;height:400px;border-radius:var(--radius);padding:30px;display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden}
 .skill-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--accent-3))}
@@ -364,7 +367,7 @@ html:not(.js) .nav-toggle{display:none}
   </div>
 </section>
 <section id="skills">
-  <div class="skills-track-wrap">
+  <div class="skills-track-wrap" tabindex="0" role="region" aria-label="Skills">
     <div class="skills-track">
       <div class="skill-intro">
         <span class="eyebrow">What I do</span>
@@ -680,7 +683,11 @@ if(window.gsap&&window.ScrollTrigger){
        depends on viewport width and card widths, so a number measured
        once at load goes stale on resize/rotate or a late font swap and
        the track stops short of the last card (or overshoots past it). */
-    var wrap=track.parentElement;if(wrap)wrap.classList.add('pinned');
+    var wrap=track.parentElement;
+    /* The pin hands scrolling to the transform, so the wrap's keyboard
+       tab stop (for the unpinned fallback) would land on a region that
+       no longer scrolls — remove it as the pin engages. */
+    if(wrap){wrap.classList.add('pinned');wrap.removeAttribute('tabindex');}
     var getScrollLen=function(){return track.scrollWidth-innerWidth+(innerWidth*0.1);};
     gsap.to(track,{x:function(){return -getScrollLen();},ease:'none',scrollTrigger:{trigger:'#skills',start:'top top',end:function(){return '+='+getScrollLen();},scrub:1,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
   }
