@@ -399,12 +399,13 @@ html:not(.js) .nav-toggle{display:none}
       <div class="win">
         <div class="win-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span class="title">automation.py</span></div>
         <div class="win-body">
-          <span class="cl"><span class="c"># organize &amp; automate</span></span>
           <span class="cl"><span class="k">import</span> os, shutil</span>
           <span class="cl"><span class="k">def</span> <span class="fn">organize</span>(path):</span>
           <span class="cl i1">os.makedirs(os.path.join(path, <span class="s">"sorted"</span>), exist_ok=<span class="k">True</span>)</span>
           <span class="cl i1"><span class="k">for</span> f <span class="k">in</span> os.listdir(path):</span>
-          <span class="cl i2">shutil.move(os.path.join(path, f), os.path.join(path, <span class="s">"sorted"</span>))</span>
+          <span class="cl i2">src = os.path.join(path, f)</span>
+          <span class="cl i2"><span class="k">if</span> <span class="k">not</span> os.path.isfile(src): <span class="k">continue</span></span>
+          <span class="cl i2">shutil.move(src, os.path.join(path, <span class="s">"sorted"</span>))</span>
           <span class="cl"><span class="fn">organize</span>(<span class="s">"./files"</span>)</span>
         </div>
       </div>
