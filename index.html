@@ -268,6 +268,9 @@ footer{display:flex;justify-content:space-between;align-items:center;padding:40p
 /* the skip link moves focus to <main>, so the jump lands keyboard focus
    there too — but a focus ring around the whole page is noise */
 #main:focus{outline:none}
+/* anchor targets receive programmatic focus after nav jumps, so they
+   get the same no-ring treatment as #main */
+section[id]:focus{outline:none}
 /* keyboard focus must stay obvious: the custom cursor hides the pointer,
    so keyboard users get a clear accent outline, not the browser default */
 a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -716,15 +719,24 @@ if(window.gsap&&window.ScrollTrigger){
     if(!target)return false;
     if(window.lenis&&window.lenis.scrollTo){window.lenis.scrollTo(target,{offset:-96});}
     else if(target.scrollIntoView){target.scrollIntoView({behavior:reduce?'auto':'smooth'});}
-    return true;
+    return target;
   }
   document.querySelectorAll('a[href^="#"]').forEach(function(a){
     if(a.classList.contains('skip-link'))return;
     a.addEventListener('click',function(e){
       var id=a.getAttribute('href');
       if(!id||id.length<2)return;
-      if(!scrollToId(id))return;
+      var target=scrollToId(id);
+      if(!target)return;
       e.preventDefault();
+      /* Scrolling alone leaves keyboard focus on the nav link, so the
+         next Tab restarts from the nav instead of the section the user
+         just jumped to. Move focus to the target (programmatic
+         tabindex, ring suppressed like #main) without scrolling again.
+         The hashchange path below scrolls only: Back/forward must not
+         steal focus. */
+      if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
+      target.focus({preventScroll:true});
       /* Keep the URL in sync so sections are deep-linkable and Back works
          (pushState fires no hashchange, so this cannot double-scroll). */
       if(window.history&&window.history.pushState)window.history.pushState(null,'',id);
