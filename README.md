@@ -19,8 +19,8 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - Hero video pause — the looping video pauses when the hero scrolls off-screen and while the tab is in the background, and resumes on return, instead of decoding frames nobody sees; it only resumes if playback was actually started, so under reduced motion scrolling back never starts it behind the user's back
 - Footer year — updates itself from the clock, so the copyright line never goes stale in January (the markup year remains the no-JS fallback)
 - Custom cursor — the ring and dot start transparent and fade in on the first mousemove, so no stray arc sits in the top-left corner before the mouse moves (they were parked at 0,0 until then)
-- `404.html` — branded not-found page (noindex) served by GitHub Pages, with a back-home link to the absolute `/ashuportfolio/` path (a relative `./` pointed into the missing nested path, since Pages serves the 404 at the requested URL)
-- Project code samples — the Automation Toolkit snippet joins paths and creates `sorted/` before moving files (it used to move bare filenames and crashed)
+- `404.html` — branded not-found page (noindex) served by GitHub Pages, with a back-home link to the absolute `/ashuportfolio/` path (a relative `./` pointed into the missing nested path, since Pages serves the 404 at the requested URL); its heading is the page's `h1` (it was an `h2` with no `h1` above it)
+- Project code samples — the Automation Toolkit snippet joins paths and creates `sorted/` before moving files (it used to move bare filenames and crashed); it now skips directories instead of relocating whole folders into `sorted/`, and the Console Utilities snippet prints a real sum (`a + b`) with a trailing newline instead of labelling a lone `5` as a sum
 - Back to top — scrolls through Lenis when it is running, so it never fights the smooth-scroll loop (native smooth scroll otherwise)
 - Favicon + `og:url` — inline SVG favicon and the canonical URL of the live GitHub Pages site
 - Open Graph image — `assets/og-image.png` (1200×630) is the link-preview image, with `og:image:width`/`height`/`alt`; Twitter Card is `summary_large_image` with `twitter:image:alt`; `og:site_name` names the site in previews
@@ -32,6 +32,7 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - Scroll indicator — starts clear of the fixed sound button and its "Sound" label (`left: max(5vw, 150px)`); hidden below 820px, where it printed over the button
 - Project tilt — the mock window inside each project card tilts with the mouse; the card itself keeps its scroll parallax
 - CDN resilience — the animation block needs both GSAP and ScrollTrigger; if ScrollTrigger alone fails to load, anchors, the mobile menu and back-to-top still work instead of dying with it
+- Pointer tweens — the orb parallax and the magnetic pull overwrite their previous GSAP tween (`overwrite: 'auto'`) instead of stacking a fresh live tween on every mousemove
 - Skills track — its scroll length is re-measured on resize/rotate (`invalidateOnRefresh`), so the last card is never cut short by a stale measurement; and if the GSAP pin never starts (CDN blocked, JS off) the track wrap scrolls sideways instead, so cards 2–5 stay reachable rather than clipped by the section's hidden overflow (the wrap only gives up its scrollbar once the pin actually engages)
 - Anchor hashes — a pasted hash that is not a valid CSS selector (like `#:foo`) is ignored instead of throwing in the scroll handler
 
@@ -72,6 +73,8 @@ No build step — everything runs from the single `index.html`:
 - **Landmarks** — page sections sit inside a `<main>` landmark; the nav is labelled
 - **Keyboard** — back-to-top is a real button, so Enter/Space work without extra handlers; pressing Tab never unmutes the hero video (keyboard users unmute with the Unmute button)
 - **Mobile menu** — the toggle button reports `aria-expanded`, closes when a link is tapped or Escape is pressed, and returns focus to the toggle; body scroll locks while it is open, and it closes on resize past 820px, on clicks outside the nav, and when focus tabs out of the nav into the page
+- **Anchor focus** — activating a nav or hero link moves keyboard focus to the target section (programmatic `tabindex=-1`, focus ring suppressed like `#main`), so the next Tab continues from that section instead of restarting at the nav; Back/forward hash changes scroll without stealing focus
+- **Skills track keyboard scroll** — while the GSAP pin has not engaged, the track wrap is a labelled focusable region, so keyboard users can scroll cards 2–5 into view; once the pin engages, the tab stop is removed
 - **Decorative numbers** — the large background numerals on the skill cards are hidden from assistive tech (the visible `01`–`05` labels already carry the number)
 - **Decorative mock-ups** — the fake code windows on the project cards, the hero video's placeholder panel and the "Scroll to explore" cue are `aria-hidden`: they are visual dressing, and the project cards and headings beside them carry the real text
 
