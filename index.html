@@ -751,7 +751,8 @@ if(window.gsap&&window.ScrollTrigger){
       target.focus({preventScroll:true});
       /* Keep the URL in sync so sections are deep-linkable and Back works
          (pushState fires no hashchange, so this cannot double-scroll). */
-      if(window.history&&window.history.pushState)window.history.pushState(null,'',id);
+      /* Clicking the link for the section already in the URL would stack a duplicate history entry, and Back would then appear to do nothing. */
+      if(window.history&&window.history.pushState&&window.location.hash!==id)window.history.pushState(null,'',id);
     });
   });
   /* Back/forward, or a pasted #section link, must scroll the same way. */
