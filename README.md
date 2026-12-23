@@ -35,6 +35,10 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - Pointer tweens — the orb parallax and the magnetic pull overwrite their previous GSAP tween (`overwrite: 'auto'`) instead of stacking a fresh live tween on every mousemove
 - Skills track — its scroll length is re-measured on resize/rotate (`invalidateOnRefresh`), so the last card is never cut short by a stale measurement; and if the GSAP pin never starts (CDN blocked, JS off) the track wrap scrolls sideways instead, so cards 2–5 stay reachable rather than clipped by the section's hidden overflow (the wrap only gives up its scrollbar once the pin actually engages)
 - Anchor hashes — a pasted hash that is not a valid CSS selector (like `#:foo`) is ignored instead of throwing in the scroll handler
+- Cursor dot — actually hides over links and buttons now; its inline opacity was beating the `.hide` class, so the dot stayed drawn inside the expanded ring
+- Hero video kick — a first click or scroll further down the page no longer unmutes the off-screen hero video; the one-shot listeners stay armed until an interaction happens while the hero is visible
+- Anchor history — re-clicking the link for the section already in the URL no longer stacks a duplicate history entry that made Back look broken
+- Skills track on ultrawide — the scroll length is clamped at zero, so when the whole track fits the viewport the pin tween cannot run backwards
 
 ## 🛠 Tech Stack
 
