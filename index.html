@@ -690,7 +690,8 @@ if(window.gsap&&window.ScrollTrigger){
        tab stop (for the unpinned fallback) would land on a region that
        no longer scrolls — remove it as the pin engages. */
     if(wrap){wrap.classList.add('pinned');wrap.removeAttribute('tabindex');}
-    var getScrollLen=function(){return track.scrollWidth-innerWidth+(innerWidth*0.1);};
+    /* On a very wide screen the whole track can fit, and a negative length would send the tween (and the pin end) backwards. */
+    var getScrollLen=function(){return Math.max(0,track.scrollWidth-innerWidth+(innerWidth*0.1));};
     gsap.to(track,{x:function(){return -getScrollLen();},ease:'none',scrollTrigger:{trigger:'#skills',start:'top top',end:function(){return '+='+getScrollLen();},scrub:1,pin:true,anticipatePin:1,invalidateOnRefresh:true}});
   }
   var fill=document.getElementById('tlFill');
