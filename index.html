@@ -627,7 +627,8 @@ document.querySelectorAll('.mask-reveal').forEach(function(el){if(el.querySelect
     var hp=line.getPointAtLength(drawn);head.setAttribute('cx',hp.x);head.setAttribute('cy',hp.y);
     nodes.forEach(function(n){n.g.classList.toggle('passed',drawn>n.len+2);n.g.classList.toggle('on',Math.abs(drawn-n.len)<130);});
   }
-  window.addEventListener('scroll',update,{passive:true});
+  var ticking=false;
+  window.addEventListener('scroll',function(){if(ticking)return;ticking=true;requestAnimationFrame(function(){ticking=false;update();});},{passive:true}); /* coalesce scroll bursts into one path update per frame */
   var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(build,150);});
   setTimeout(build,60);window.addEventListener('load',function(){setTimeout(build,220);});
   /* Webfont swaps change section heights, which moves the snake nodes, so
