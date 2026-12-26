@@ -505,7 +505,7 @@ html:not(.js) .nav-toggle{display:none}
      where the video starts solely from the unmute button — scrolling
      back to the hero never starts it behind the user's back. */
   var wantPlay=false,heroVisible=true;
-  function startPlay(){wantPlay=true;v.play().catch(function(){});}
+  function startPlay(){wantPlay=true;var p=v.play();if(p&&p.catch)p.catch(function(){}); /* older Safari returns undefined, not a promise */}
   function hideFb(){if(fb)fb.style.display='none';}
   function showFb(){if(fb)fb.style.display='flex';}
   /* A failed video has nothing to unmute: retire the button instead of
