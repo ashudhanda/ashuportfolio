@@ -737,6 +737,7 @@ if(window.gsap&&window.ScrollTrigger){
   document.querySelectorAll('a[href^="#"]').forEach(function(a){
     if(a.classList.contains('skip-link'))return;
     a.addEventListener('click',function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return; /* modified clicks open a new tab/window — leave them to the browser */
       var id=a.getAttribute('href');
       if(!id||id.length<2)return;
       var target=scrollToId(id);
