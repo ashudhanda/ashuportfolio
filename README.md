@@ -39,6 +39,11 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - Hero video kick — a first click or scroll further down the page no longer unmutes the off-screen hero video; the one-shot listeners stay armed until an interaction happens while the hero is visible
 - Anchor history — re-clicking the link for the section already in the URL no longer stacks a duplicate history entry that made Back look broken
 - Skills track on ultrawide — the scroll length is clamped at zero, so when the whole track fits the viewport the pin tween cannot run backwards
+- Custom cursor — re-entering the window before the first mousemove no longer flashes the ring/dot in the top-left corner; they only appear once the mouse has actually moved
+- Hero video `play()` — guarded for browsers that return `undefined` instead of a promise, so starting playback cannot throw and kill the unmute wiring
+- Anchor clicks — Ctrl/Cmd/Shift/Alt-clicks on in-page links are left to the browser (new tab/window) instead of being hijacked into a same-page scroll
+- Snake path — scroll updates are coalesced through `requestAnimationFrame`, so a burst of scroll events redraws the path once per frame
+- Language + colour scheme — pages declare `lang="en-IN"` (matching `og:locale`), and `404.html` declares the light colour scheme like the home page
 
 ## 🛠 Tech Stack
 
