@@ -492,7 +492,7 @@ html:not(.js) .nav-toggle{display:none}
   loop();
   document.querySelectorAll('a,button,.magnetic,.skill-card,.project-card').forEach(function(el){el.addEventListener('mouseenter',function(){ring.classList.add('hover');dot.classList.add('hide');});el.addEventListener('mouseleave',function(){ring.classList.remove('hover');dot.classList.remove('hide');});});
   document.addEventListener('mouseleave',function(){ring.style.opacity=0;dot.style.opacity=0;});
-  document.addEventListener('mouseenter',function(){ring.style.opacity=1;dot.style.opacity=1;});
+  document.addEventListener('mouseenter',function(){if(!shown)return; /* before the first mousemove the ring/dot still sit at the corner */ring.style.opacity=1;dot.style.opacity=1;});
 })();
 
 /* ===== Video unmute ===== */
