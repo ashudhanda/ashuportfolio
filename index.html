@@ -814,12 +814,17 @@ if(window.gsap&&window.ScrollTrigger){
     if(window.lenis){if(open&&window.lenis.stop)window.lenis.stop();else if(!open&&window.lenis.start)window.lenis.start();}
   }
   btn.addEventListener('click',function(){setOpen(!isOpen());});
-  menu.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('a'))setOpen(false);});
+  /* A modified click (Ctrl/Cmd/Shift/Alt) opens the link in a new
+     tab or window and leaves this page where it is — closing the
+     menu then would punish a click that never navigated here, the
+     same reason the anchor handler leaves modified clicks alone. */
+  function modified(e){return e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button;}
+  menu.addEventListener('click',function(e){if(modified(e))return;if(e.target&&e.target.closest&&e.target.closest('a'))setOpen(false);});
   /* The "Let's talk" CTA lives in the nav but outside the menu list, so
      tapping it never hit the menu's click handler — the menu stayed open
      and body scroll stayed locked while the page scrolled to #contact. */
   var cta=document.querySelector('nav .cta');
-  if(cta)cta.addEventListener('click',function(){setOpen(false);});
+  if(cta)cta.addEventListener('click',function(e){if(!modified(e))setOpen(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen()){setOpen(false);btn.focus();}});
   window.addEventListener('resize',function(){if(window.innerWidth>820&&isOpen())setOpen(false);});
   /* A click on page content behind the open menu (a hero button, say)
@@ -827,7 +832,7 @@ if(window.gsap&&window.ScrollTrigger){
      the anchor scrolled, then the page froze under the dropdown.
      Clicks outside the nav close it; clicks inside keep the toggle,
      link and CTA handlers above. */
-  document.addEventListener('click',function(e){if(!isOpen())return;if(e.target&&e.target.closest&&e.target.closest('nav'))return;setOpen(false);});
+  document.addEventListener('click',function(e){if(!isOpen()||modified(e))return;if(e.target&&e.target.closest&&e.target.closest('nav'))return;setOpen(false);});
   /* Same stranding by keyboard: tabbing past the CTA into the page
      left the menu open over the content focus had moved into. Focus
      landing outside the nav closes it; Escape returns focus to the
