@@ -755,7 +755,11 @@ if(window.gsap&&window.ScrollTrigger){
       /* Keep the URL in sync so sections are deep-linkable and Back works
          (pushState fires no hashchange, so this cannot double-scroll). */
       /* Clicking the link for the section already in the URL would stack a duplicate history entry, and Back would then appear to do nothing. */
-      if(window.history&&window.history.pushState&&window.location.hash!==id)window.history.pushState(null,'',id);
+      /* pushState throws in a sandboxed preview (no same-origin
+         access) and on some file:// setups; the scroll and focus
+         move above already happened, so a failed hash sync must
+         not surface as an uncaught error in the click handler. */
+      try{if(window.history&&window.history.pushState&&window.location.hash!==id)window.history.pushState(null,'',id);}catch(err){}
     });
   });
   /* Back/forward, or a pasted #section link, must scroll the same way. */
