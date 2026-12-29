@@ -476,6 +476,18 @@ html:not(.js) .nav-toggle{display:none}
 /* ===== Loader ===== */
 (function(){var l=document.getElementById('loader');if(!l)return;function done(){l.classList.add('done');}window.addEventListener('load',done);setTimeout(done,3500);})();
 
+/* ===== Reduced motion: the liquid-glass distortion is SMIL
+   (<animate> inside the SVG filter), which the CSS reduced-motion
+   kill-switch cannot stop — CSS animations and transitions obey
+   it, the SMIL timeline does not. Pause the filter's timeline so
+   the glass stays still; the static distortion still applies. ===== */
+(function(){
+  if(!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+  var f=document.getElementById('glassDistort');
+  var svg=f&&f.ownerSVGElement;
+  if(svg&&svg.pauseAnimations)svg.pauseAnimations();
+})();
+
 /* ===== Custom cursor: blend-difference dot (instant) + lagging ring, NO trail ===== */
 (function(){
   /* On coarse pointers the ring/dot are display:none (see the CSS media
