@@ -44,6 +44,11 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - Anchor clicks — Ctrl/Cmd/Shift/Alt-clicks on in-page links are left to the browser (new tab/window) instead of being hijacked into a same-page scroll
 - Snake path — scroll updates are coalesced through `requestAnimationFrame`, so a burst of scroll events redraws the path once per frame
 - Language + colour scheme — pages declare `lang="en-IN"` (matching `og:locale`), and `404.html` declares the light colour scheme like the home page
+- Mobile menu modified clicks — Ctrl/Cmd/Shift/Alt-clicking a menu link, the Let's talk CTA, or anything outside the nav no longer closes the menu on this page; the link opens in a new tab/window and this page stays as it was, matching the anchor handler
+- Anchor hash sync guard — `pushState` is wrapped, so a sandboxed preview (or a `file://` setup where it throws) no longer surfaces an uncaught error after the scroll and focus move already happened
+- Sound toggle across tabs — muting the click pop in one tab mutes it in the others too, via the `storage` event (a cleared store falls back to sound on); other tabs used to keep popping until reload
+- Print stylesheet — printing drops the fixed nav, cursor, loader, snake, hero video and decorative project windows, unclips the skills track so all five cards print, forces gradient-clipped headings and not-yet-revealed sections back to plain visible text, and spells out the contact link URLs
+- Forced colours — under Windows high contrast the gradient-clipped name/`.grad` text becomes plain `CanvasText` instead of vanishing with its stripped background, glass panels and ghost buttons keep a real border, and the blend-difference cursor switches to a solid colour
 
 ## 🛠 Tech Stack
 
@@ -75,7 +80,7 @@ No build step — everything runs from the single `index.html`:
 ## ♿ Accessibility
 
 - **No-JS fallback** — the loader overlay is removed when JavaScript is off, so the page stays readable; the unmute and sound buttons are hidden too (dead controls without JS)
-- **Reduced motion** — CSS animation and smooth scrolling switch off under `prefers-reduced-motion`, and the timed GSAP intro/enter animations, the orb parallax, the scroll-velocity skew, the magnetic button pull and the project-card tilt are skipped too (scroll-linked motion follows the scroll position); back-to-top also scrolls instantly instead of smoothly; the looping hero video does not autoplay either (the static fallback panel stays) — it still starts from the unmute button, and scrolling no longer starts it behind the user's back; `preload="none"` also means the 2.3 MB video file is never fetched for reduced-motion visitors
+- **Reduced motion** — CSS animation and smooth scrolling switch off under `prefers-reduced-motion`, and the timed GSAP intro/enter animations, the orb parallax, the scroll-velocity skew, the magnetic button pull and the project-card tilt are skipped too (scroll-linked motion follows the scroll position); back-to-top also scrolls instantly instead of smoothly; the looping hero video does not autoplay either (the static fallback panel stays) — it still starts from the unmute button, and scrolling no longer starts it behind the user's back; `preload="none"` also means the 2.3 MB video file is never fetched for reduced-motion visitors; the liquid-glass distortion is SMIL (`<animate>` in the SVG filter), which the CSS kill-switch cannot stop, so its timeline is paused explicitly and the glass stays still
 - **Focus** — keyboard users get a visible accent outline (`:focus-visible`) instead of the browser default
 - **Touch devices** — the custom cursor ring/dot are hidden and the native pointer returns (they used to sit frozen mid-screen, since they only move on mousemove); the cursor animation loop does not even start on coarse pointers
 - **Unmute button** — exposes its state as an accessible label (Unmute video / Mute video) instead of emoji alone
