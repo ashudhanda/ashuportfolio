@@ -587,6 +587,16 @@ document.querySelectorAll('.mask-reveal').forEach(function(el){if(el.querySelect
     syncSound();
     try{if(window.localStorage)window.localStorage.setItem('ashu-click-sound',soundOn?'on':'off');}catch(e){}
   });}
+  /* The toggle is remembered in localStorage, so muting in one tab
+     should mute the others too — without this, a second tab keeps
+     popping (and shows the old button state) until it reloads.
+     A cleared store (key null) drops the preference, so fall back
+     to the default: sound on. */
+  window.addEventListener('storage',function(e){
+    if(e.key&&e.key!=='ashu-click-sound')return;
+    soundOn=e.newValue!=='off';
+    syncSound();
+  });
 })();
 
 /* ===== Snake scroll path: winds down the page behind the text, draws on scroll ===== */
