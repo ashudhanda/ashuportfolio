@@ -917,7 +917,7 @@ if(window.gsap&&window.ScrollTrigger){
 
 /* ===== Footer year: the hardcoded year goes stale every January;
    JS keeps it current, the markup year stays as the no-JS fallback. ===== */
-(function(){var y=document.getElementById('year');if(y)y.textContent=new Date().getFullYear();})();
+(function(){var y=document.getElementById('year');if(!y)return;var printed=parseInt(y.textContent,10);var now=new Date().getFullYear();/* Only move forward: a visitor clock set to an earlier year should not drag the footer backwards from the printed year. */if(!isFinite(printed)||now>printed)y.textContent=String(now);})();
 </script>
 </body>
 </html>
