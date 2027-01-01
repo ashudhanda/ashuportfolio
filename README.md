@@ -48,6 +48,7 @@ My personal portfolio — an immersive, scroll-driven website with 3D motion, gl
 - Anchor hash sync guard — `pushState` is wrapped, so a sandboxed preview (or a `file://` setup where it throws) no longer surfaces an uncaught error after the scroll and focus move already happened
 - Sound toggle across tabs — muting the click pop in one tab mutes it in the others too, via the `storage` event (a cleared store falls back to sound on); other tabs used to keep popping until reload
 - Print stylesheet — printing drops the fixed nav, cursor, loader, snake, hero video and decorative project windows, unclips the skills track so all five cards print, forces gradient-clipped headings and not-yet-revealed sections back to plain visible text, and spells out the contact link URLs
+- 404 page polish — its button transition honours `prefers-reduced-motion`, and forced colours give the card/button a system border with the big 404 in `CanvasText` instead of a stripped gradient; the footer year only moves forward (a wrong visitor clock cannot drag it backwards) and a rejected `AudioContext.resume()` in the click pop is swallowed instead of surfacing as an unhandled rejection
 - Forced colours — under Windows high contrast the gradient-clipped name/`.grad` text becomes plain `CanvasText` instead of vanishing with its stripped background, glass panels and ghost buttons keep a real border, and the blend-difference cursor switches to a solid colour
 
 ## 🛠 Tech Stack
